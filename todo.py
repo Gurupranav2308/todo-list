@@ -2,6 +2,7 @@ import json
 import os
 
 FILE_NAME = "tasks.json"
+VALID_PRIORITIES = {"high", "medium", "low"}
 
 
 def load_tasks():
@@ -20,12 +21,18 @@ def save_tasks(tasks):
 
 def add_task(tasks):
     title = input("Enter task: ").strip()
-    if title:
-        tasks.append({"title": title, "done": False})
-        save_tasks(tasks)
-        print("Task added!\n")
-    else:
+    if not title:
         print("Task cannot be empty.\n")
+        return
+
+    priority = input("Priority (high/medium/low) [default: medium]: ").strip().lower()
+    # Default to medium if the user leaves it blank or types an invalid value
+    if priority not in VALID_PRIORITIES:
+        priority = "medium"
+
+    tasks.append({"title": title, "priority": priority, "done": False})
+    save_tasks(tasks)
+    print(f"Task added with {priority.upper()} priority!\n")
 
 
 def view_tasks(tasks):
@@ -35,7 +42,9 @@ def view_tasks(tasks):
     print("\n--- Your To-Do List ---")
     for index, task in enumerate(tasks, start=1):
         status = "Done" if task["done"] else "Pending"
-        print(f"{index}. [{status}] {task['title']}")
+        # Use .get() so older tasks saved without a priority still display cleanly
+        priority = task.get("priority", "medium").upper()
+        print(f"{index}. [{status}] ({priority}) {task['title']}")
     print()
 
 

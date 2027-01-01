@@ -1,0 +1,12 @@
+# Personal task data
+tasks.json
+
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS artifacts
+.DS_Store
+Thumbs.db

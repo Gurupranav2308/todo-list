@@ -1,8 +1,10 @@
 import json
 import os
+from datetime import datetime
 
 FILE_NAME = "tasks.json"
 VALID_PRIORITIES = {"high", "medium", "low"}
+DATE_FORMAT = "%Y-%m-%d"
 
 
 def load_tasks():
@@ -19,6 +21,18 @@ def save_tasks(tasks):
         json.dump(tasks, file, indent=2)
 
 
+def get_valid_due_date():
+    while True:
+        raw = input("Due date (YYYY-MM-DD) [optional, Enter to skip]: ").strip()
+        if not raw:
+            return ""
+        try:
+            parsed = datetime.strptime(raw, DATE_FORMAT)
+            return parsed.strftime(DATE_FORMAT)
+        except ValueError:
+            print("Invalid date format. Please use YYYY-MM-DD (e.g., 2027-01-15).")
+
+
 def add_task(tasks):
     title = input("Enter task: ").strip()
     if not title:
@@ -30,21 +44,39 @@ def add_task(tasks):
     if priority not in VALID_PRIORITIES:
         priority = "medium"
 
-    tasks.append({"title": title, "priority": priority, "done": False})
+    due_date = get_valid_due_date()
+
+    tasks.append({
+        "title": title,
+        "priority": priority,
+        "due_date": due_date,
+        "done": False,
+    })
     save_tasks(tasks)
-    print(f"Task added with {priority.upper()} priority!\n")
+    due_info = f", due {due_date}" if due_date else ""
+    print(f"Task added with {priority.upper()} priority{due_info}!\n")
 
 
 def view_tasks(tasks):
     if not tasks:
         print("\nNo tasks yet.\n")
         return
+    today = datetime.now().date()
     print("\n--- Your To-Do List ---")
     for index, task in enumerate(tasks, start=1):
         status = "Done" if task["done"] else "Pending"
-        # Use .get() so older tasks saved without a priority still display cleanly
+        # Use .get() so older tasks saved without priority or due_date still display cleanly
         priority = task.get("priority", "medium").upper()
-        print(f"{index}. [{status}] ({priority}) {task['title']}")
+        due_date = task.get("due_date", "")
+        due_text = ""
+        if due_date:
+            try:
+                due_obj = datetime.strptime(due_date, DATE_FORMAT).date()
+                overdue = " (OVERDUE)" if not task["done"] and due_obj < today else ""
+                due_text = f" | Due: {due_date}{overdue}"
+            except ValueError:
+                due_text = f" | Due: {due_date}"
+        print(f"{index}. [{status}] ({priority}) {task['title']}{due_text}")
     print()
 
 
